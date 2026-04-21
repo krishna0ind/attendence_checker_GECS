@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GEC Sheikhpura — Student Attendance Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Space+Mono:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --bg:#0a0c14;--bg2:#0f1220;--bg3:#161a2a;--panel:#12172b;
+  --accent:#c9a84c;--teal:#3ecfcf;--red:#e05c5c;
+  --text:#e8e4d9;--text2:#a09880;--text3:#6a6050;
+  --border:#c9a84c33;--border2:#c9a84c66;
+  --glow:0 0 24px #c9a84c40;--glow-t:0 0 20px #3ecfcf40;
+  --r:4px;
+  --serif:'Playfair Display',Georgia,serif;
+  --fell:'IM Fell English',Georgia,serif;
+  --mono:'Space Mono',monospace;
+}
+body.light{
+  --bg:#f5f0e8;--bg2:#ece7db;--bg3:#e0d9cc;--panel:#f9f5ee;
+  --accent:#8a6a1a;--teal:#1a7a7a;--red:#b03030;
+  --text:#1a1610;--text2:#5a4e38;--text3:#9a8e78;
+  --border:#8a6a1a33;--border2:#8a6a1a66;
+  --glow:0 0 24px #8a6a1a30;--glow-t:0 0 20px #1a7a7a30;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--serif);min-height:100vh;transition:background .4s,color .4s;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);pointer-events:none;z-index:9999;opacity:.35;}
+body.light::before{opacity:.07;}
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;opacity:.5;}
+.theme-toggle{position:fixed;top:20px;right:24px;z-index:1000;background:var(--panel);border:1px solid var(--border2);border-radius:20px;padding:6px 14px;cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em;transition:all .3s;display:flex;align-items:center;gap:6px;}
+.theme-toggle:hover{box-shadow:var(--glow);}
+.orb{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);}
+
+/* HEADER */
+header{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 60px;text-align:center;}
+.emblem{width:90px;height:90px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;box-shadow:var(--glow),inset 0 0 30px #c9a84c10;position:relative;animation:pr 3s ease-in-out infinite;}
+.emblem::before,.emblem::after{content:'';position:absolute;border-radius:50%;border:1px solid var(--border2);animation:pr 3s ease-in-out infinite;}
+.emblem::before{inset:-10px;animation-delay:.5s;}
+.emblem::after{inset:-20px;animation-delay:1s;opacity:.5;}
+@keyframes pr{0%,100%{opacity:1;}50%{opacity:.4;}}
+.ei{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent);}
+.tag-line{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--teal);text-transform:uppercase;margin-bottom:16px;opacity:0;}
+h1{font-family:var(--serif);font-size:clamp(2.2rem,6vw,4rem);font-weight:700;line-height:1.1;margin-bottom:8px;opacity:0;}
+h1 em{color:var(--accent);}
+.hero-sub{font-family:var(--fell);font-style:italic;color:var(--text2);font-size:1.05rem;margin-bottom:48px;opacity:0;}
+.divider{display:flex;align-items:center;gap:12px;margin:0 auto 36px;max-width:320px;opacity:0;}
+.divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.divider-diamond{width:8px;height:8px;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 8px var(--accent);}
+
+/* LOGIN CARD */
+.login-card{position:relative;background:var(--panel);border:1px solid var(--border2);border-radius:var(--r);padding:40px 44px;max-width:480px;width:100%;margin:0 auto;box-shadow:var(--glow),0 24px 60px rgba(0,0,0,.4);opacity:0;overflow:hidden;}
+.login-card::before,.login-card::after{content:'';position:absolute;width:20px;height:20px;border-color:var(--accent);border-style:solid;}
+.login-card::before{top:-1px;left:-1px;border-width:2px 0 0 2px;border-radius:3px 0 0 0;}
+.login-card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;border-radius:0 0 3px 0;}
+.card-header{font-family:var(--mono);font-size:10px;letter-spacing:.25em;color:var(--accent);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:10px;}
+.card-header::after{content:'';flex:1;height:1px;background:var(--border2);}
+label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--text2);margin-bottom:10px;text-transform:uppercase;}
+.input-wrap{position:relative;margin-bottom:10px;}
+input[type=text]{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--mono);font-size:1rem;padding:14px 44px 14px 16px;outline:none;transition:border-color .3s,box-shadow .3s;letter-spacing:.08em;}
+input[type=text]::placeholder{color:var(--text3);}
+input[type=text]:focus{border-color:var(--accent);box-shadow:var(--glow);}
+.input-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--text3);transition:stroke .3s;pointer-events:none;}
+input:focus~.input-icon{stroke:var(--accent);}
+.hint{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.06em;margin-bottom:24px;line-height:1.6;}
+.btn-login{width:100%;padding:14px;background:transparent;border:1px solid var(--accent);border-radius:var(--r);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:color .3s,box-shadow .3s;}
+.btn-login::before{content:'';position:absolute;inset:0;background:var(--accent);transform:translateX(-101%);transition:transform .4s cubic-bezier(.4,0,.2,1);}
+.btn-login:hover{color:var(--bg);box-shadow:var(--glow);}
+.btn-login:hover::before{transform:translateX(0);}
+.btn-login span,.btn-login .spinner{position:relative;z-index:1;}
+.btn-login:disabled{opacity:.5;cursor:not-allowed;}
+.spinner{display:none;width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-msg{display:none;font-family:var(--mono);font-size:11px;color:var(--red);margin-top:12px;letter-spacing:.05em;padding:10px 14px;border:1px solid #e05c5c44;border-radius:var(--r);background:#e05c5c11;}
+
+/* DASHBOARD */
+#dashboard{display:none;position:relative;z-index:10;min-height:100vh;padding:80px 24px 60px;max-width:1000px;margin:0 auto;}
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:48px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.student-name{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:700;font-style:italic;line-height:1.15;}
+.student-name small{display:block;font-family:var(--mono);font-size:11px;font-style:normal;color:var(--accent);letter-spacing:.15em;font-weight:400;margin-bottom:6px;}
+.student-meta{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:8px;letter-spacing:.08em;}
+.sem-badge{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 20px;text-align:center;min-width:80px;}
+.sem-badge .num{font-family:var(--mono);font-size:1.6rem;color:var(--teal);font-weight:700;line-height:1;text-shadow:var(--glow-t);}
+.sem-badge .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-top:4px;}
+
+/* STAT CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:48px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;opacity:0;transform:translateY(20px);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);}
+.stat-card.teal::before{background:var(--teal);}
+.stat-card.red::before{background:var(--red);}
+.stat-label{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-bottom:10px;}
+.stat-value{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--accent);line-height:1;}
+.stat-card.teal .stat-value{color:var(--teal);text-shadow:var(--glow-t);}
+.stat-card.red .stat-value{color:var(--red);}
+.stat-sub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:6px;}
+
+/* FILTER BAR */
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;align-items:center;opacity:0;}
+.filter-label{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;}
+.filter-btn{background:transparent;border:1px solid var(--border2);border-radius:var(--r);padding:6px 16px;font-family:var(--mono);font-size:11px;color:var(--text2);cursor:pointer;letter-spacing:.08em;transition:all .25s;}
+.filter-btn.active,.filter-btn:hover{border-color:var(--accent);color:var(--accent);background:#c9a84c11;}
+.filter-btn.fbgood.active,.filter-btn.fbgood:hover{border-color:var(--teal);color:var(--teal);background:#3ecfcf11;}
+.filter-btn.fbdanger.active,.filter-btn.fbdanger:hover{border-color:var(--red);color:var(--red);background:#e05c5c11;}
+
+/* SUBJECT ROWS */
+.subjects-list{display:flex;flex-direction:column;gap:12px;}
+.subject-row{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:18px 24px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;opacity:0;transform:translateX(-20px);transition:border-color .3s,box-shadow .3s;}
+.subject-row:hover{border-color:var(--border2);box-shadow:var(--glow);}
+.subject-row.hidden{display:none;}
+.sub-name{font-weight:600;font-size:.95rem;color:var(--text);margin-bottom:4px;}
+.sub-code{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.15em;}
+.min-warn{font-family:var(--mono);font-size:10px;color:var(--red);margin-top:4px;}
+.can-skip{font-family:var(--mono);font-size:10px;color:var(--teal);margin-top:4px;}
+.sub-counts{text-align:right;font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap;}
+.sub-counts small{display:block;color:var(--text3);font-size:10px;margin-top:2px;}
+.pct-wrap{display:flex;align-items:center;gap:10px;}
+.pct-bar{width:80px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.pct-fill{height:100%;border-radius:3px;}
+.pct-fill.good{background:var(--teal);box-shadow:0 0 8px var(--teal);}
+.pct-fill.warn{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.pct-fill.danger{background:var(--red);box-shadow:0 0 8px var(--red);}
+.pct-num{font-family:var(--mono);font-size:13px;font-weight:700;min-width:38px;text-align:right;}
+.pct-num.good{color:var(--teal);}
+.pct-num.warn{color:var(--accent);}
+.pct-num.danger{color:var(--red);}
+
+.btn-logout{background:transparent;border:1px solid var(--border2);border-radius:var(--r);padding:8px 20px;font-family:var(--mono);font-size:11px;color:var(--text2);cursor:pointer;letter-spacing:.1em;transition:all .25s;margin-top:48px;display:inline-block;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+/* FOOTER */
+footer{position:relative;z-index:10;text-align:center;padding:32px 24px 24px;border-top:1px solid var(--border);margin-top:40px;}
+.footer-main{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--text3);line-height:2;}
+.footer-credit{font-family:var(--fell);font-style:italic;font-size:14px;color:var(--accent);margin-top:12px;}
+.footer-credit span{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--text2);letter-spacing:.1em;}
+
+@media(max-width:600px){
+  .login-card{padding:28px 20px;}
+  .subject-row{grid-template-columns:1fr;gap:10px;}
+  .pct-wrap{justify-content:flex-start;}
+  .sub-counts{text-align:left;}
+  .dash-header{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">
+  <div class="orb"></div><span id="themeLabel">LIGHT</span>
+</button>
+
+<!-- ===== HERO / LOGIN ===== -->
+<header id="loginSection">
+  <div class="emblem" aria-hidden="true"><div class="ei">GEC</div></div>
+  <p class="tag-line" id="tagline">— Government Engineering College, Sheikhpura —</p>
+  <h1 id="heroTitle">GEC <em>Sheikhpura</em></h1>
+  <p class="hero-sub" id="heroSub">Student Attendance Portal &nbsp;·&nbsp; Academic Year 2025–26 &nbsp;·&nbsp; Semester V</p>
+  <div class="divider" id="heroDivider" aria-hidden="true">
+    <div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div>
+  </div>
+  <div class="login-card" id="loginCard" role="main">
+    <div class="card-header">Student Portal Access</div>
+    <label for="regInput">Registration Number</label>
+    <div class="input-wrap">
+      <input type="text" id="regInput" placeholder="e.g. 23105157034"
+        maxlength="14" autocomplete="off" spellcheck="false" aria-describedby="regHint"/>
+      <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <p class="hint" id="regHint">Enter your 11-digit college registration number. Supports CSE-A (54 students) and CSE-B (50 students).</p>
+    <button class="btn-login" id="loginBtn" onclick="handleLogin()">
+      <span id="btnText">Access Attendance</span>
+      <div class="spinner" id="btnSpinner"></div>
+    </button>
+    <div class="error-msg" id="errorMsg" role="alert">✗ &nbsp;Registration number not found. Please verify and retry.</div>
+  </div>
+</header>
+
+<!-- ===== DASHBOARD ===== -->
+<main id="dashboard" aria-label="Attendance Dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="student-name"><small id="dReg"></small><span id="dName"></span></div>
+      <p class="student-meta" id="dMeta"></p>
+    </div>
+    <div class="sem-badge"><div class="num">V</div><div class="lbl">Semester</div></div>
+  </div>
+  <div class="summary-grid">
+    <div class="stat-card" id="sc0">
+      <div class="stat-label">Overall Attendance</div>
+      <div class="stat-value" id="dOverall">—</div>
+      <div class="stat-sub" id="dOverallSub"></div>
+    </div>
+    <div class="stat-card teal" id="sc1">
+      <div class="stat-label">Classes Attended</div>
+      <div class="stat-value" id="dAtt">—</div>
+      <div class="stat-sub">out of <span id="dTotal">—</span> held</div>
+    </div>
+    <div class="stat-card" id="sc2">
+      <div class="stat-label">Subjects ≥ 75%</div>
+      <div class="stat-value" id="dSafe">—</div>
+      <div class="stat-sub">safe standing</div>
+    </div>
+    <div class="stat-card red" id="sc3">
+      <div class="stat-label">Below 75%</div>
+      <div class="stat-value" id="dLow">—</div>
+      <div class="stat-sub">need improvement</div>
+    </div>
+  </div>
+  <div class="filter-bar" id="filterBar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" onclick="filterSubs('all',this)">All Subjects</button>
+    <button class="filter-btn fbgood"   onclick="filterSubs('good',this)">≥ 75% Safe</button>
+    <button class="filter-btn"          onclick="filterSubs('warn',this)">60–74% Watch</button>
+    <button class="filter-btn fbdanger" onclick="filterSubs('danger',this)">&lt;60% Critical</button>
+  </div>
+  <div class="subjects-list" id="subList" role="list"></div>
+  <button class="btn-logout" onclick="handleLogout()">← Sign Out</button>
+</main>
+
+<footer>
+  <p class="footer-main">
+    GEC SHEIKHPURA &nbsp;·&nbsp; DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING<br>
+    BATCH 2K23 &nbsp;·&nbsp; SEMESTER V &nbsp;·&nbsp; ACADEMIC YEAR 2025–26
+  </p>
+  <p class="footer-credit">
+    Designed &amp; Developed by &nbsp;<span>BALKRISHNA &nbsp;|&nbsp; 23105157034</span>
+  </p>
+</footer>
+
+<script>
+/* ==================================================
+   SUBJECT DEFINITIONS
+================================================== */
+const SUBS_A = [
+  {name:"Problem Solving & Design",    code:"PSD",  total:22},
+  {name:"Artificial Intelligence",     code:"AI",   total:19},
+  {name:"Database Mgmt. Systems",      code:"DBMS", total:21},
+  {name:"Formal Lang. & Automata",     code:"FLAT", total:23},
+  {name:"Software Engineering",        code:"SE",   total:23},
+];
+const SUBS_B = [
+  {name:"Problem Solving & Design",    code:"PSD",  total:18},
+  {name:"Artificial Intelligence",     code:"AI",   total:22},
+  {name:"Database Mgmt. Systems",      code:"DBMS", total:18},
+  {name:"Formal Lang. & Automata",     code:"FLAT", total:28},
+  {name:"Software Engineering",        code:"SE",   total:22},
+];
+
+/* ==================================================
+   STUDENT DATABASE  [name, section, [PSD,AI,DBMS,FLAT,SE]]
+================================================== */
+const DB = {
+  /* ---- CSE-A ---- */
+  "23105157024":["Himanshu Kumar",      "CSE-A",[13,10,13,14,14]],
+  "23105157042":["Md Asif Akhter",      "CSE-A",[12,11,14,14,15]],
+  "23105157033":["Rajan Kumar",         "CSE-A",[17, 9,13,14,17]],
+  "23105157007":["Aashish Raman",       "CSE-A",[11,14,15,14,17]],
+  "23105157041":["Ravi Kumar",          "CSE-A",[15,10,15,15,16]],
+  "23105157047":["Premchand Nirala",    "CSE-A",[12,11,15,14,20]],
+  "23105157027":["Pintu Kumar",         "CSE-A",[15,11,16,15,17]],
+  "23105157058":["Nandani Kumari",      "CSE-A",[16,12,15,14,17]],
+  "23105157053":["Md Shahid Alam",      "CSE-A",[15,13,16,14,17]],
+  "23105157003":["Om Raj",              "CSE-A",[16,12,18,14,17]],
+  "23105157017":["Rameet Kumar",        "CSE-A",[17,13,16,14,17]],
+  "23105157031":["Aashish Kr. Pandey",  "CSE-A",[16,11,17,15,18]],
+  "23105157034":["Balkrishna Kumar",    "CSE-A",[18,13,14,14,18]],
+  "23105157038":["Babloo Chaudhari",    "CSE-A",[17,14,15,14,17]],
+  "23105157001":["Suraj Kumar Ram",     "CSE-A",[17,11,15,14,21]],
+  "23105157008":["Madan Mohan Das",     "CSE-A",[18,13,14,15,18]],
+  "23105157012":["Aditi Prakash",       "CSE-A",[16,13,14,16,19]],
+  "23105157016":["Dharmveer Pandey",    "CSE-A",[15,14,17,14,19]],
+  "23105157030":["Niranjan Kumar",      "CSE-A",[15,13,18,14,19]],
+  "23105157035":["Md Ekhlaque Alam",    "CSE-A",[16,13,18,16,16]],
+  "23105157023":["Kamal Kumar",         "CSE-A",[17,14,18,15,16]],
+  "23105157018":["Sonu Kumar",          "CSE-A",[17,13,17,15,19]],
+  "23105157060":["Sunny Kumar",         "CSE-A",[17,11,17,16,20]],
+  "23105157014":["Rishu Kumar",         "CSE-A",[18,15,16,15,18]],
+  "23105157026":["Deepak Kumar",        "CSE-A",[16,14,18,14,20]],
+  "23105157050":["Aanand Kumar",        "CSE-A",[18,13,17,15,20]],
+  "23105157013":["Jyoti Rani Nirala",   "CSE-A",[16,13,18,17,20]],
+  "23105157039":["Anumeha Raj",         "CSE-A",[17,16,18,15,19]],
+  "23105157040":["Ashish Kumar",        "CSE-A",[19,14,19,14,19]],
+  "23105157044":["Ankit Kumar",         "CSE-A",[14,15,19,17,20]],
+  "23105157052":["Priti Kumari",        "CSE-A",[18,16,18,15,18]],
+  "23105157006":["Bijendra Kumar",      "CSE-A",[17,16,19,15,20]],
+  "23105157015":["Atul Kumar",          "CSE-A",[17,15,18,16,21]],
+  "23105157019":["Harsh Kumar",         "CSE-A",[18,15,18,17,19]],
+  "23105157057":["Sunny Kumar",         "CSE-A",[16,16,19,16,21]],
+  "23105157011":["Raushan Kumar",       "CSE-A",[18,15,19,17,20]],
+  "23105157020":["Rishi Kumar",         "CSE-A",[16,17,20,16,20]],
+  "23105157021":["Satyam Kumar",        "CSE-A",[17,17,18,19,18]],
+  "23105157043":["Pushkar Nath",        "CSE-A",[18,16,18,17,20]],
+  "23105157005":["Aditya Kumar",        "CSE-A",[18,18,20,16,18]],
+  "23105157025":["Prashant Kr. Verma",  "CSE-A",[17,17,18,16,22]],
+  "23105157032":["Vikas Kumar",         "CSE-A",[17,16,20,17,20]],
+  "23105157049":["Bablu Kumar",         "CSE-A",[14,14,20,19,23]],
+  "23105157036":["Priya Bharti",        "CSE-A",[17,16,19,18,21]],
+  "23105157010":["Rinki Kumari",        "CSE-A",[17,17,19,17,22]],
+  "23105157004":["Ravish Kumar",        "CSE-A",[17,17,20,18,21]],
+  "23105157029":["Nil Kamal",           "CSE-A",[19,15,19,19,21]],
+  "23105157054":["Divakar Kumar",       "CSE-A",[18,17,20,16,22]],
+  "23105157002":["Prince Raj",          "CSE-A",[18,16,20,19,21]],
+  "23105157028":["Sachin Kumar",        "CSE-A",[20,18,19,17,21]],
+  "23105157055":["Sweta Rani",          "CSE-A",[21,17,19,18,20]],
+  "23105157022":["Saurav Kumar",        "CSE-A",[19,18,20,20,19]],
+  "23105157037":["Mohit Kumar",         "CSE-A",[19,18,20,18,22]],
+  "23105157045":["Nicky Kumari",        "CSE-A",[21,19,21,21,23]],
+
+  /* ---- CSE-B ---- */
+  "23105157095":["Md Sameer Alam",      "CSE-B",[ 5,13,11,17,14]],
+  "23105157075":["Prakash",             "CSE-B",[ 4,14,12,17,15]],
+  "23105157092":["Sm Musharraf Ashraf", "CSE-B",[ 7,13,11,17,14]],
+  "23105157911":["Shiv Kumar",          "CSE-B",[ 7,13,11,17,14]],
+  "23105157903":["Guruom Kumar",        "CSE-B",[ 9,13,13,17,15]],
+  "23105157909":["Raju Kumar",          "CSE-B",[10,13,14,17,14]],
+  "23105157101":["Dularchand Kumar",    "CSE-B",[ 8,14,11,19,17]],
+  "23105157068":["Munna Kumar",         "CSE-B",[11,14,14,17,14]],
+  "23105157090":["Aysha Kumari",        "CSE-B",[ 9,14,15,18,15]],
+  "23105157093":["Rahul Kumar",         "CSE-B",[ 9,13,14,17,18]],
+  "23105157910":["Ratnesh Kumar",       "CSE-B",[ 8,16,11,18,18]],
+  "23105157067":["Rohit Kumar",         "CSE-B",[10,13,14,19,16]],
+  "23105157097":["Md Amir Anzar",       "CSE-B",[12,13,14,17,17]],
+  "23105157094":["Khushi Kumari",       "CSE-B",[12,13,16,18,16]],
+  "23105157079":["Prince Kumar",        "CSE-B",[11,17,14,17,17]],
+  "23105157906":["Md Shaheerul Haque",  "CSE-B",[ 8,18,11,21,18]],
+  "23105157064":["Aditya Raj",          "CSE-B",[15,13,14,20,15]],
+  "23105157065":["Nishant Kumar",       "CSE-B",[13,14,13,20,17]],
+  "23105157077":["Shreya Sinha",        "CSE-B",[12,15,15,18,17]],
+  "23105157089":["Supriya Sinha",       "CSE-B",[15,13,14,18,17]],
+  "23105157062":["Raushan Kumar Singh", "CSE-B",[ 9,18,13,21,18]],
+  "23105157073":["Vijeta Kumari",       "CSE-B",[12,15,14,20,18]],
+  "23105157901":["Vinita Kumari",       "CSE-B",[14,14,16,18,17]],
+  "23105157905":["Rahul Raj",           "CSE-B",[14,14,14,18,19]],
+  "23105157908":["Ravi Raj",            "CSE-B",[12,14,15,19,19]],
+  "23105157082":["Ashutosh Aman",       "CSE-B",[13,17,14,18,18]],
+  "23105157904":["Amar Kumar",          "CSE-B",[10,16,13,23,18]],
+  "23105157098":["Md Irfan",            "CSE-B",[14,18,14,17,18]],
+  "23105157061":["Jitendra Kumar",      "CSE-B",[11,18,16,21,17]],
+  "23105157104":["Krishna Murari",      "CSE-B",[12,16,16,21,18]],
+  "23105157069":["Shikha Priya",        "CSE-B",[12,18,17,19,18]],
+  "23105157066":["Ladli Kumari",        "CSE-B",[13,18,14,22,19]],
+  "23105157902":["Alok Kr Gautam",      "CSE-B",[14,17,14,23,18]],
+  "23105157907":["Juli Kumari",         "CSE-B",[16,16,14,22,18]],
+  "23105157106":["Md Faheem",           "CSE-B",[16,16,15,21,19]],
+  "23105157072":["Siddharth Raj",       "CSE-B",[13,18,17,21,19]],
+  "23105157096":["Nitish Kumar",        "CSE-B",[14,17,17,19,21]],
+  "23105157107":["Rohan Kumar Jha",     "CSE-B",[17,17,15,20,20]],
+  "23105157071":["Vandana Kumari",      "CSE-B",[17,17,17,21,18]],
+  "23105157074":["Shafee Ahmad",        "CSE-B",[15,19,15,21,20]],
+  "23105157105":["Abhishek Kumar",      "CSE-B",[14,18,16,23,19]],
+  "23105157070":["Suman Kumari",        "CSE-B",[14,19,17,22,19]],
+  "23105157080":["Vandana Bharti",      "CSE-B",[16,18,16,25,20]],
+  "23105157063":["Himani Kumari",       "CSE-B",[17,20,16,23,20]],
+  "23105157087":["Manisha Kumari",      "CSE-B",[18,19,17,22,21]],
+  "23105157091":["Raj Kumar",           "CSE-B",[17,20,17,21,22]],
+  "23105157108":["Arunish Chandra",     "CSE-B",[15,21,15,25,22]],
+  "23105157085":["Divya Kumari",        "CSE-B",[16,21,16,26,21]],
+  "23105157081":["Shreya Sinha",        "CSE-B",[16,21,17,26,22]],
+  "23105157086":["Kumari Gitanjali",    "CSE-B",[18,22,17,27,22]],
+};
+
+/* ==================================================
+   THEME TOGGLE
+================================================== */
+let isDark = true;
+document.getElementById('themeBtn').addEventListener('click', () => {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  document.getElementById('themeLabel').textContent = isDark ? 'LIGHT' : 'DARK';
+});
+
+/* ==================================================
+   INTRO ANIMATIONS
+================================================== */
+gsap.registerPlugin(ScrollTrigger);
+window.addEventListener('load', () => {
+  gsap.set(['#tagline','#heroTitle','#heroSub'], {y:20});
+  gsap.timeline({defaults:{ease:'power3.out'}})
+    .to('#tagline',    {opacity:1,y:0,duration:.7,delay:.3})
+    .to('#heroTitle',  {opacity:1,y:0,duration:.7},'-=.4')
+    .to('#heroSub',    {opacity:1,y:0,duration:.6},'-=.4')
+    .to('#heroDivider',{opacity:1,duration:.5},'-=.3')
+    .to('#loginCard',  {opacity:1,duration:.7},'-=.3');
+});
+
+/* ==================================================
+   LOGIN
+================================================== */
+function handleLogin() {
+  const reg = document.getElementById('regInput').value.trim();
+  const btn = document.getElementById('loginBtn');
+  const spinner = document.getElementById('btnSpinner');
+  const btnText = document.getElementById('btnText');
+  const errMsg  = document.getElementById('errorMsg');
+  if (!reg) return;
+
+  btn.disabled = true;
+  btnText.style.display = 'none';
+  spinner.style.display = 'block';
+  errMsg.style.display  = 'none';
+
+  setTimeout(() => {
+    const rec = DB[reg];
+    if (!rec) {
+      btn.disabled = false;
+      btnText.style.display = 'block';
+      spinner.style.display = 'none';
+      errMsg.style.display  = 'block';
+      gsap.from('#errorMsg', {opacity:0, y:-8, duration:.3});
+      return;
+    }
+    const [name, section, attended] = rec;
+    const subs = section === 'CSE-A' ? SUBS_A : SUBS_B;
+    const student = {
+      reg, name, section,
+      subjects: subs.map((s,i) => ({
+        name:s.name, code:s.code, total:s.total, attended:attended[i]
+      }))
+    };
+    gsap.to('#loginSection', {
+      opacity:0, y:-30, duration:.5,
+      onComplete: () => {
+        document.getElementById('loginSection').style.display = 'none';
+        renderDashboard(student);
+      }
+    });
+  }, 800);
+}
+
+document.getElementById('regInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+/* ==================================================
+   DASHBOARD
+================================================== */
+function renderDashboard(s) {
+  document.getElementById('dReg').textContent  = s.reg;
+  document.getElementById('dName').textContent = s.name;
+  document.getElementById('dMeta').textContent =
+    `Computer Science & Engineering  ·  Section ${s.section}  ·  Batch 2K23`;
+
+  let totalAtt = 0, totalHeld = 0, safe = 0, low = 0;
+  s.subjects.forEach(sub => {
+    totalAtt  += sub.attended;
+    totalHeld += sub.total;
+    const p = (sub.attended / sub.total) * 100;
+    if (p >= 75) safe++; else low++;
+  });
+  const pct = Math.round((totalAtt / totalHeld) * 100);
+
+  document.getElementById('dOverall').textContent    = pct + '%';
+  document.getElementById('dOverallSub').textContent = `${totalAtt} of ${totalHeld} total classes`;
+  document.getElementById('dAtt').textContent        = totalAtt;
+  document.getElementById('dTotal').textContent      = totalHeld;
+  document.getElementById('dSafe').textContent       = safe;
+  document.getElementById('dLow').textContent        = low;
+
+  const sc0 = document.getElementById('sc0');
+  sc0.classList.remove('teal','red');
+  if (pct >= 75) sc0.classList.add('teal');
+  else if (pct < 60) sc0.classList.add('red');
+
+  // Build rows
+  const list = document.getElementById('subList');
+  list.innerHTML = '';
+  s.subjects.forEach(sub => {
+    const p    = Math.round((sub.attended / sub.total) * 100);
+    const tier = p >= 75 ? 'good' : p >= 60 ? 'warn' : 'danger';
+    const needed   = p < 75 ? Math.ceil((0.75 * sub.total - sub.attended) / 0.25) : 0;
+    const canSkip  = p >= 75 ? Math.floor((sub.attended - 0.75 * sub.total) / 0.75) : 0;
+
+    const row = document.createElement('div');
+    row.className = 'subject-row';
+    row.setAttribute('data-tier', tier);
+    row.setAttribute('role', 'listitem');
+    row.innerHTML = `
+      <div>
+        <div class="sub-name">${sub.name}</div>
+        <div class="sub-code">${sub.code} &nbsp;·&nbsp; ${sub.total} total classes</div>
+        ${needed > 0
+          ? `<div class="min-warn">⚠ Attend ${needed} more class${needed>1?'es':''} to reach 75%</div>`
+          : ''}
+        ${canSkip > 0
+          ? `<div class="can-skip">✓ Can miss up to ${canSkip} more class${canSkip>1?'es':''}</div>`
+          : ''}
+      </div>
+      <div class="sub-counts">${sub.attended} / ${sub.total}<small>attended</small></div>
+      <div class="pct-wrap">
+        <div class="pct-bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100">
+          <div class="pct-fill ${tier}" style="width:0%" data-target="${p}%"></div>
+        </div>
+        <div class="pct-num ${tier}">${p}%</div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+
+  const dash = document.getElementById('dashboard');
+  dash.style.display = 'block';
+  gsap.from(dash, {opacity:0, y:30, duration:.6, ease:'power3.out'});
+
+  gsap.to('.stat-card',  {opacity:1, y:0, duration:.5, stagger:.1, ease:'power2.out', delay:.2});
+  gsap.to('#filterBar',  {opacity:1, duration:.5, delay:.5});
+
+  document.querySelectorAll('.subject-row').forEach((row, i) => {
+    gsap.to(row, {opacity:1, x:0, duration:.5, delay:.4+i*.07, ease:'power2.out'});
+    const fill = row.querySelector('.pct-fill');
+    gsap.to(fill, {width:fill.getAttribute('data-target'), duration:1.2, delay:.6+i*.07, ease:'power2.out'});
+  });
+}
+
+/* ==================================================
+   FILTER
+================================================== */
+function filterSubs(tier, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.subject-row').forEach(row => {
+    const show = tier === 'all' || row.getAttribute('data-tier') === tier;
+    row.classList.toggle('hidden', !show);
+    if (show) gsap.from(row, {opacity:0, x:-10, duration:.25});
+  });
+}
+
+/* ==================================================
+   LOGOUT
+================================================== */
+function handleLogout() {
+  const dash  = document.getElementById('dashboard');
+  const login = document.getElementById('loginSection');
+  gsap.to(dash, {
+    opacity:0, y:20, duration:.4,
+    onComplete: () => {
+      dash.style.display = 'none';
+      document.getElementById('regInput').value = '';
+      document.getElementById('loginBtn').disabled = false;
+      document.getElementById('btnText').style.display = 'block';
+      document.getElementById('btnSpinner').style.display = 'none';
+      document.getElementById('errorMsg').style.display  = 'none';
+      login.style.display = 'flex';
+      gsap.from(login, {opacity:0, y:20, duration:.5});
+    }
+  });
+}
+</script>
+</body>
+</html>
